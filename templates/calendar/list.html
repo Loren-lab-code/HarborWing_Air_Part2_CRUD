@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Calendar Dimension - HarborWing Air{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-calendar-event text-primary me-2"></i> Calendar Dimension</h3>
+        <p class="text-muted small mb-0">Reference date table ensuring flight pricing validity dates are strictly enforced.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 600px;">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th>Date</th>
+                        <th>Day of Month</th>
+                        <th>Business Day Indicator</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in dates %}
+                    <tr>
+                        <td><strong>{{ d.date }}</strong></td>
+                        <td>{{ d.day_of_the_month }}</td>
+                        <td>
+                            {% if d.business_day_indicator %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-briefcase me-1"></i> Business Day</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="bi bi-cup-hot me-1"></i> Weekend</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

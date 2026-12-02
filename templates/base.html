@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HarborWing Air Portal{% endblock %} - IT8 Final Drill</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-navy shadow-sm sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-cyan d-flex align-items-center" href="{{ url_for('index') }}">
+                <i class="bi bi-airplane-engines me-2 fs-4"></i> HarborWing Air
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'passengers' in request.endpoint %}active{% endif %}" href="{{ url_for('passengers_list') }}">
+                            <i class="bi bi-people me-1"></i> Passengers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'reservations' in request.endpoint %}active{% endif %}" href="{{ url_for('reservations_list') }}">
+                            <i class="bi bi-journal-check me-1"></i> Reservations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'schedules' in request.endpoint %}active{% endif %}" href="{{ url_for('schedules_list') }}">
+                            <i class="bi bi-calendar3 me-1"></i> Schedules
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'legs' in request.endpoint %}active{% endif %}" href="{{ url_for('legs_list') }}">
+                            <i class="bi bi-signpost-split me-1"></i> Flight Legs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'airports' in request.endpoint %}active{% endif %}" href="{{ url_for('airports_list') }}">
+                            <i class="bi bi-geo-alt me-1"></i> Airports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'payments' in request.endpoint %}active{% endif %}" href="{{ url_for('payments_list') }}">
+                            <i class="bi bi-credit-card me-1"></i> Payments
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['costs_list', 'agents_list', 'calendar_list'] %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-grid me-1"></i> More
+                        </a>
+                        <ul class="dropdown-menu shadow">
+                            <li><a class="dropdown-item" href="{{ url_for('costs_list') }}"><i class="bi bi-tag me-2"></i>Flight Costs</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('agents_list') }}"><i class="bi bi-briefcase me-2"></i>Booking Agents</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('calendar_list') }}"><i class="bi bi-calendar-event me-2"></i>Calendar Dates</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center text-white small">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 me-2">
+                        <i class="bi bi-database-check me-1"></i> MySQL Connected
+                    </span>
+                    <span class="text-white-50">harborwing_air</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {% if category == 'danger' %}
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                        {% elif category == 'success' %}
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                        {% elif category == 'info' %}
+                            <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        {% else %}
+                            <i class="bi bi-exclamation-circle-fill me-2 fs-5"></i>
+                        {% endif %}
+                        <strong>{{ message }}</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="container my-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-3 text-center text-muted small mt-auto">
+        <div class="container">
+            <span>HarborWing Air Operations &middot; IT8 Final Drill (Part 2: CRUD Application) &middot; Connected to Relational MySQL Database</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

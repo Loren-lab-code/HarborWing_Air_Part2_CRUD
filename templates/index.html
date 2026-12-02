@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HarborWing Air Operations{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="bi bi-airplane-fill text-primary me-2"></i> HarborWing Air Operations Portal
+        </h2>
+        <p class="text-muted mb-0">Airline Management Portal for staff and agents to handle reservations, flight schedules, and passenger manifests.</p>
+    </div>
+    <div class="col-md-5 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('reservations_create') }}" class="btn btn-primary me-1 shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i> New Reservation
+        </a>
+        <a href="{{ url_for('passengers_create') }}" class="btn btn-outline-primary me-1 shadow-sm">
+            <i class="bi bi-person-plus me-1"></i> New Passenger
+        </a>
+        <a href="{{ url_for('schedules_create') }}" class="btn btn-outline-info shadow-sm">
+            <i class="bi bi-calendar-plus me-1"></i> New Schedule
+        </a>
+    </div>
+</div>
+
+<!-- Database Metrics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Passengers</span>
+                <h3 class="fw-bold my-1 text-primary">{{ stats.passengers }}</h3>
+                <a href="{{ url_for('passengers_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Reservations</span>
+                <h3 class="fw-bold my-1 text-success">{{ stats.reservations }}</h3>
+                <a href="{{ url_for('reservations_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Payments</span>
+                <h3 class="fw-bold my-1 text-warning">{{ stats.payments }}</h3>
+                <a href="{{ url_for('payments_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Schedules</span>
+                <h3 class="fw-bold my-1 text-info">{{ stats.schedules }}</h3>
+                <a href="{{ url_for('schedules_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Flight Legs</span>
+                <h3 class="fw-bold my-1 text-secondary">{{ stats.legs }}</h3>
+                <a href="{{ url_for('legs_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-body">
+                <span class="text-muted small fw-bold text-uppercase">Airports</span>
+                <h3 class="fw-bold my-1 text-danger">{{ stats.airports }}</h3>
+                <a href="{{ url_for('airports_list') }}" class="small text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Recent Reservations -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-clock-history text-primary me-2"></i> Recent Reservations
+                </h5>
+                <a href="{{ url_for('reservations_list') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Res #</th>
+                            <th>Passenger</th>
+                            <th>Status</th>
+                            <th>Class</th>
+                            <th>Party</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent_reservations %}
+                        <tr>
+                            <td><span class="badge bg-secondary">#{{ r.reservation_id }}</span></td>
+                            <td><strong>{{ r.passenger_name }}</strong></td>
+                            <td>
+                                {% if r.reservation_status_code == 'CONFIRMED' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% elif r.reservation_status_code == 'COMPLETED' %}
+                                    <span class="badge bg-primary">Completed</span>
+                                {% elif r.reservation_status_code == 'CANCELLED' %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ r.reservation_status_code }}</span>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted">{{ r.travel_class_code }}</small></td>
+                            <td>{{ r.number_in_party }} pax</td>
+                            <td>
+                                <a href="{{ url_for('reservations_view', id=r.reservation_id) }}" class="btn btn-sm btn-light border text-primary" title="View Full Details">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Active Flight Schedules -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-airplane text-info me-2"></i> Scheduled Flights
+                </h5>
+                <a href="{{ url_for('schedules_list') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Flight</th>
+                            <th>Route</th>
+                            <th>Departure</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in recent_schedules %}
+                        <tr>
+                            <td><span class="badge bg-primary">{{ s.flight_number }}</span></td>
+                            <td>
+                                <strong>{{ s.origin_airport }}</strong>
+                                <i class="bi bi-arrow-right text-muted mx-1"></i>
+                                <strong>{{ s.destination_airport }}</strong>
+                            </td>
+                            <td><small class="text-muted">{{ s.scheduled_departure_time }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

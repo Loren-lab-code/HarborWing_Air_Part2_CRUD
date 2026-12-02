@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Passenger - HarborWing Air{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-person me-2 text-primary"></i> {{ action }} Passenger
+                </h4>
+                <a href="{{ url_for('passengers_list') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">First Name <span class="text-danger">*</span></label>
+                            <input type="text" name="first_name" class="form-control" value="{{ passenger.first_name or '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Second Name <small class="text-muted">(Optional)</small></label>
+                            <input type="text" name="second_name" class="form-control" value="{{ passenger.second_name or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" name="last_name" class="form-control" value="{{ passenger.last_name or '' }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email_address" class="form-control" value="{{ passenger.email_address or '' }}" required>
+                            <small class="text-muted">Must be unique in database.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" name="phone_number" class="form-control" value="{{ passenger.phone_number or '' }}" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Street Address <span class="text-danger">*</span></label>
+                            <input type="text" name="address_lines" class="form-control" value="{{ passenger.address_lines or '' }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">City <span class="text-danger">*</span></label>
+                            <input type="text" name="city" class="form-control" value="{{ passenger.city or '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">State / Province / County <span class="text-danger">*</span></label>
+                            <input type="text" name="state_province_county" class="form-control" value="{{ passenger.state_province_county or '' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Country <span class="text-danger">*</span></label>
+                            <input type="text" name="country" class="form-control" value="{{ passenger.country or 'Philippines' }}" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Other Details / Frequent Flyer</label>
+                            <textarea name="other_details" class="form-control" rows="2">{{ passenger.other_details or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{{ url_for('passengers_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i> Save Passenger
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

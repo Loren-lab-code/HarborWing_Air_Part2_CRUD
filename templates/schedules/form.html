@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Schedule - HarborWing Air{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0"><i class="bi bi-calendar3 text-info me-2"></i> {{ action }} Flight Schedule</h4>
+                <a href="{{ url_for('schedules_list') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Flight Number <span class="text-danger">*</span></label>
+                            <input type="text" name="flight_number" class="form-control text-uppercase" placeholder="e.g. HW201" value="{{ schedule.flight_number or '' }}" {% if action == 'Edit' %}readonly{% endif %} required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Aircraft Type <span class="text-danger">*</span></label>
+                            <input type="text" name="usual_aircraft_type_code" class="form-control" placeholder="e.g. DHC-8-400, ATR-72" value="{{ schedule.usual_aircraft_type_code or 'DHC-8-400' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Origin Airport <span class="text-danger">*</span></label>
+                            <select name="origin_airport" class="form-select" required>
+                                <option value="">-- Origin Airport --</option>
+                                {% for a in airports %}
+                                <option value="{{ a.airport_code }}" {% if schedule.origin_airport == a.airport_code %}selected{% endif %}>
+                                    {{ a.airport_code }} - {{ a.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Destination Airport <span class="text-danger">*</span></label>
+                            <select name="destination_airport" class="form-select" required>
+                                <option value="">-- Destination Airport --</option>
+                                {% for a in airports %}
+                                <option value="{{ a.airport_code }}" {% if schedule.destination_airport == a.airport_code %}selected{% endif %}>
+                                    {{ a.airport_code }} - {{ a.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Scheduled Departure Time <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="scheduled_departure_time" class="form-control" value="{{ schedule.scheduled_departure_time or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Scheduled Arrival Time <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="scheduled_arrival_time" class="form-control" value="{{ schedule.scheduled_arrival_time or '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{{ url_for('schedules_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-info text-white px-4"><i class="bi bi-save me-1"></i> Save Schedule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Airport - HarborWing Air{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0"><i class="bi bi-geo-alt text-danger me-2"></i> {{ action }} Airport</h4>
+                <a href="{{ url_for('airports_list') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Airport Code (IATA) <span class="text-danger">*</span></label>
+                        <input type="text" name="airport_code" class="form-control text-uppercase" maxlength="3" value="{{ airport.airport_code or '' }}" {% if action == 'Edit' %}readonly{% endif %} required>
+                        <small class="text-muted">Must be exactly 3 letters (e.g. MNL, CEB, PPS).</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Airport Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" value="{{ airport.name or '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Location (City, Province, Philippines) <span class="text-danger">*</span></label>
+                        <input type="text" name="location" class="form-control" value="{{ airport.location or '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Other Details</label>
+                        <textarea name="other_details" class="form-control" rows="2">{{ airport.other_details or '' }}</textarea>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{{ url_for('airports_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger px-4"><i class="bi bi-save me-1"></i> Save Airport</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

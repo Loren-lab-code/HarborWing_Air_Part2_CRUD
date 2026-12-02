@@ -1,0 +1,78 @@
+:root {
+    --brand-navy: #0f172a;
+    --brand-blue: #0284c7;
+    --brand-cyan: #38bdf8;
+    --brand-dark-blue: #1e293b;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #334155;
+}
+
+.bg-navy {
+    background-color: var(--brand-navy) !important;
+}
+
+.text-cyan {
+    color: var(--brand-cyan) !important;
+}
+
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+}
+
+.card-header {
+    border-top-left-radius: 0.75rem !important;
+    border-top-right-radius: 0.75rem !important;
+}
+
+.btn {
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: var(--brand-blue);
+    border-color: var(--brand-blue);
+}
+
+.btn-primary:hover {
+    background-color: #0369a1;
+    border-color: #0369a1;
+}
+
+.table th {
+    font-size: 0.825rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.nav-link.active {
+    color: #38bdf8 !important;
+    font-weight: 600;
+}
+
+.workflow-step-num {
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    background-color: #0284c7;
+    color: #ffffff;
+    font-weight: bold;
+    display: inline-block;
+}

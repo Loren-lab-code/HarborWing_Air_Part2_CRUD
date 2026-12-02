@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block title %}Reservation #{{ reservation.reservation_id }} - HarborWing Air{% endblock %}
+{% block content %}
+
+<!-- Header & Quick Actions -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-journal-check text-primary me-2"></i> Reservation #{{ reservation.reservation_id }}
+        </h3>
+        <span class="badge bg-primary fs-6 mt-1">{{ reservation.reservation_status_code }}</span>
+        <span class="text-muted small ms-2">Booked on {{ reservation.creation_date_time }}</span>
+    </div>
+    <div class="d-flex gap-2 mt-2 mt-md-0">
+        <a href="{{ url_for('reservations_edit', id=reservation.reservation_id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil me-1"></i> Edit Reservation
+        </a>
+        <a href="{{ url_for('reservations_list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Reservations
+        </a>
+    </div>
+</div>
+
+<!-- Reservation Overview Cards -->
+<div class="row g-3 mb-4">
+    <!-- Passenger Details -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 fw-bold text-dark">
+                <i class="bi bi-person-fill text-primary me-2"></i> Main Passenger
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold mb-1">
+                    <a href="{{ url_for('passengers_view', id=reservation.main_passenger_id) }}" class="text-decoration-none">
+                        {{ reservation.first_name }} {% if reservation.second_name %}{{ reservation.second_name }} {% endif %}{{ reservation.last_name }}
+                    </a>
+                </h5>
+                <p class="text-muted small mb-1"><i class="bi bi-envelope me-1"></i> {{ reservation.email_address }}</p>
+                <p class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i> {{ reservation.phone_number }}</p>
+                <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i> {{ reservation.city }}, {{ reservation.country }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Details -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-2 fw-bold text-dark">
+                <i class="bi bi-info-circle text-primary me-2"></i> Booking Specifics
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-6 text-muted">Booking Channel:</dt>
+                    <dd class="col-6 fw-bold">{{ reservation.agent_name }}</dd>
+                    
+                    <dt class="col-6 text-muted">Travel Class:</dt>
+                    <dd class="col-6"><span class="badge bg-light text-dark border">{{ reservation.travel_class_code }}</span></dd>
+                    
+                    <dt class="col-6 text-muted">Ticket Type:</dt>
+                    <dd class="col-6"><span class="badge bg-light text-dark border">{{ reservation.ticket_type_code }}</span></dd>
+                    
+                    <dt class="col-6 text-muted">Party Size:</dt>
+                    <dd class="col-6 fw-bold text-primary">{{ reservation.number_in_party }} traveler(s)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Summary (Non-inflated calculation) -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 bg-white">
+            <div class="card-header bg-white py-2 fw-bold text-dark d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-stack text-success me-2"></i> Financial Summary</span>
+                <span class="badge bg-success">{{ linked_payments|length }} payment(s)</span>
+            </div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <span class="text-muted small text-uppercase fw-bold">Total Amount Paid</span>
+                <h2 class="fw-bold text-success my-1">${{ "%.2f"|format(total_paid) }}</h2>
+                <small class="text-muted">Calculated without Cartesian product inflation</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION: LINKED FLIGHT LEGS (Many-to-Many via reservation_leg) -->
+<!-- ======================================================================= -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-signpost-split-fill text-primary me-2"></i> Flight Itinerary & Connecting Legs ({{ linked_legs|length }})
+            </h5>
+            <small class="text-muted">Managed via junction table <code>reservation_leg</code> (Resolves Many-to-Many)</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addLegModal">
+            <i class="bi bi-plus-lg me-1"></i> Add Flight Leg
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Leg ID</th>
+                    <th>Flight #</th>
+                    <th>Origin Airport</th>
+                    <th>Destination</th>
+                    <th>Actual Departure</th>
+                    <th>Actual Arrival</th>
+                    <th class="text-end">Unlink Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leg in linked_legs %}
+                <tr>
+                    <td><span class="badge bg-secondary">#{{ leg.leg_id }}</span></td>
+                    <td><strong>{{ leg.scheduled_flight }}</strong></td>
+                    <td><span class="badge bg-light text-dark border">{{ leg.origin_airport }}</span></td>
+                    <td><span class="badge bg-light text-dark border">{{ leg.destination_airport }}</span></td>
+                    <td>
+                        {% if leg.actual_departure_time %}
+                            <small>{{ leg.actual_departure_time }}</small>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Upcoming (NULL)</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if leg.actual_arrival_time %}
+                            <small>{{ leg.actual_arrival_time }}</small>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Upcoming (NULL)</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="POST" action="{{ url_for('reservations_remove_leg', id=reservation.reservation_id, leg_id=leg.leg_id) }}" class="d-inline" onsubmit="return confirm('Remove Leg #{{ leg.leg_id }} from this reservation? (Note: The flight leg itself will NOT be deleted).');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Leg Link">
+                                <i class="bi bi-link-45deg"></i> Remove Link
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        <i class="bi bi-airplane me-1"></i> No flight legs linked to this reservation yet. Click "Add Flight Leg" above to build the itinerary.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SECTION: LINKED PAYMENTS (Many-to-Many via reservation_payment) -->
+<!-- ======================================================================= -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-credit-card-fill text-success me-2"></i> Linked Payments & Transactions ({{ linked_payments|length }})
+            </h5>
+            <small class="text-muted">Managed via junction table <code>reservation_payment</code> (Split & shared payments supported)</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addPaymentModal">
+            <i class="bi bi-plus-lg me-1"></i> Link / Record Payment
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small">
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Status</th>
+                    <th>Payment Date</th>
+                    <th>Amount Paid</th>
+                    <th class="text-end">Unlink Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in linked_payments %}
+                <tr>
+                    <td><span class="badge bg-secondary">#{{ p.payment_id }}</span></td>
+                    <td>
+                        {% if p.payment_status_code == 'COMPLETED' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif p.payment_status_code == 'REFUNDED' %}
+                            <span class="badge bg-danger">Refunded</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{{ p.payment_status_code }}</span>
+                        {% endif %}
+                    </td>
+                    <td><small>{{ p.payment_date }}</small></td>
+                    <td><strong class="text-success">${{ "%.2f"|format(p.payment_amount) }}</strong></td>
+                    <td class="text-end">
+                        <form method="POST" action="{{ url_for('reservations_remove_payment', id=reservation.reservation_id, payment_id=p.payment_id) }}" class="d-inline" onsubmit="return confirm('Remove payment link #{{ p.payment_id }}? (Note: The payment record itself will NOT be deleted).');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Payment Link">
+                                <i class="bi bi-link-45deg"></i> Remove Link
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                        <i class="bi bi-wallet2 me-1"></i> No payments linked to this reservation. Click "Link / Record Payment" above.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL: ADD FLIGHT LEG LINK -->
+<!-- ======================================================================= -->
+<div class="modal fade" id="addLegModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('reservations_add_leg', id=reservation.reservation_id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-signpost-split me-2 text-primary"></i> Link Flight Leg to Reservation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Flight Leg to Add</label>
+                        <select name="leg_id" class="form-select" required>
+                            <option value="">-- Choose Available Flight Leg --</option>
+                            {% for leg in available_legs %}
+                            <option value="{{ leg.leg_id }}">
+                                Leg #{{ leg.leg_id }} &middot; {{ leg.scheduled_flight }} ({{ leg.origin_airport }} &rarr; {{ leg.destination_airport }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Prevents duplicate composite-key pairs via Primary Key constraint.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-link me-1"></i> Add Flight Leg</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL: LINK OR CREATE PAYMENT -->
+<!-- ======================================================================= -->
+<div class="modal fade" id="addPaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('reservations_add_payment', id=reservation.reservation_id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-credit-card me-2 text-success"></i> Payment Link Options</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Option 1: Create new and link via transaction -->
+                    <div class="card mb-3 border-success-subtle bg-success-subtle p-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="action_type" id="actCreate" value="create_and_link" checked onchange="togglePayMode()">
+                            <label class="form-check-label fw-bold" for="actCreate">
+                                Create NEW Payment & Link Atomically (Transaction)
+                            </label>
+                        </div>
+                        <div id="newPaymentFields" class="mt-2 ps-4">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Payment Amount ($) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="1" name="payment_amount" class="form-control" placeholder="e.g. 250.00" value="250.00">
+                            </div>
+                            <div>
+                                <label class="form-label small fw-semibold">Status</label>
+                                <select name="payment_status_code" class="form-select form-select-sm">
+                                    <option value="COMPLETED">COMPLETED</option>
+                                    <option value="PENDING">PENDING</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Link existing payment -->
+                    <div class="card border-light-subtle p-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="action_type" id="actExisting" value="link_existing" onchange="togglePayMode()">
+                            <label class="form-check-label fw-bold" for="actExisting">
+                                Link an EXISTING Payment Record (Shared/Corporate Payment)
+                            </label>
+                        </div>
+                        <div id="existingPaymentFields" class="mt-2 ps-4 d-none">
+                            <select name="payment_id" class="form-select form-select-sm">
+                                <option value="">-- Choose Existing Payment --</option>
+                                {% for pay in available_payments %}
+                                <option value="{{ pay.payment_id }}">
+                                    Pay #{{ pay.payment_id }} &middot; ${{ "%.2f"|format(pay.payment_amount) }} ({{ pay.payment_status_code }}) - {{ pay.payment_date }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Confirm Payment Link</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePayMode() {
+    const isNew = document.getElementById('actCreate').checked;
+    document.getElementById('newPaymentFields').classList.toggle('d-none', !isNew);
+    document.getElementById('existingPaymentFields').classList.toggle('d-none', isNew);
+}
+</script>
+{% endblock %}

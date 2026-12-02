@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Reservation - HarborWing Air{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-2"></i> {{ action }} Reservation</h4>
+                <a href="{{ url_for('reservations_list') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Main Passenger <span class="text-danger">*</span></label>
+                        <select name="main_passenger_id" class="form-select" required>
+                            <option value="">-- Choose Passenger --</option>
+                            {% for p in passengers %}
+                            <option value="{{ p.passenger_id }}" {% if reservation.main_passenger_id == p.passenger_id or reservation.main_passenger_id|string == p.passenger_id|string %}selected{% endif %}>
+                                #{{ p.passenger_id }} - {{ p.first_name }} {{ p.last_name }} ({{ p.email_address }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Business Rule: Every reservation belongs to exactly one main passenger.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Booking Agent <small class="text-muted">(Optional - Leave blank for direct customer booking)</small></label>
+                        <select name="booking_agent_id" class="form-select">
+                            <option value="">Direct Booking (No Booking Agent)</option>
+                            {% for a in agents %}
+                            <option value="{{ a.agent_id }}" {% if reservation.booking_agent_id == a.agent_id or reservation.booking_agent_id|string == a.agent_id|string %}selected{% endif %}>
+                                {{ a.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Reservation Status <span class="text-danger">*</span></label>
+                            <select name="reservation_status_code" class="form-select" required>
+                                <option value="CONFIRMED" {% if reservation.reservation_status_code == 'CONFIRMED' %}selected{% endif %}>CONFIRMED</option>
+                                <option value="COMPLETED" {% if reservation.reservation_status_code == 'COMPLETED' %}selected{% endif %}>COMPLETED</option>
+                                <option value="CANCELLED" {% if reservation.reservation_status_code == 'CANCELLED' %}selected{% endif %}>CANCELLED</option>
+                                <option value="HELD" {% if reservation.reservation_status_code == 'HELD' %}selected{% endif %}>HELD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Ticket Type <span class="text-danger">*</span></label>
+                            <select name="ticket_type_code" class="form-select" required>
+                                <option value="STANDARD" {% if reservation.ticket_type_code == 'STANDARD' %}selected{% endif %}>STANDARD</option>
+                                <option value="FLEXIBLE" {% if reservation.ticket_type_code == 'FLEXIBLE' %}selected{% endif %}>FLEXIBLE</option>
+                                <option value="NONREFUNDABLE" {% if reservation.ticket_type_code == 'NONREFUNDABLE' %}selected{% endif %}>NONREFUNDABLE</option>
+                                <option value="PROMO_ISLAND" {% if reservation.ticket_type_code == 'PROMO_ISLAND' %}selected{% endif %}>PROMO_ISLAND</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Travel Class <span class="text-danger">*</span></label>
+                            <select name="travel_class_code" class="form-select" required>
+                                <option value="ECONOMY" {% if reservation.travel_class_code == 'ECONOMY' %}selected{% endif %}>ECONOMY</option>
+                                <option value="PREMIUM_ECONOMY" {% if reservation.travel_class_code == 'PREMIUM_ECONOMY' %}selected{% endif %}>PREMIUM_ECONOMY</option>
+                                <option value="FIRST" {% if reservation.travel_class_code == 'FIRST' %}selected{% endif %}>FIRST</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Number in Party <span class="text-danger">*</span></label>
+                            <input type="number" name="number_in_party" class="form-control" min="1" value="{{ reservation.number_in_party or 1 }}" required>
+                            <small class="text-muted">Business Rule: Party size must be strictly greater than zero.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{{ url_for('reservations_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i> Save Reservation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
